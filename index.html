@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخطط الوجبات - EGY.PAL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            width: 90%;
+            margin-top: 50px;
+            text-align: center;
+            direction: rtl;
+        }
+        h1 {
+            color: #4CAF50;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .meal-plan-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .meal-card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #eee;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .meal-card h3 {
+            color: #388E3C;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            position: relative;
+            padding-right: 35px; /* Add space for the remove button */
+        }
+        .meal-card .remove-meal-button {
+            position: absolute;
+            right: 0;
+            top: 0;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .food-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .food-item-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .food-search-container {
+            width: 100%;
+            position: relative;
+            display: flex;
+            gap: 10px;
+        }
+        .food-search-input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9em;
+            box-sizing: border-box;
+        }
+        .food-select {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9em;
+            display: none; /* Hide the select element initially */
+        }
+        .food-item-controls input[type="number"] {
+            width: 80px;
+            flex-grow: 0;
+        }
+        .add-food-button,
+        .add-meal-button,
+        .remove-food-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+        }
+        .remove-food-button {
+            background-color: #f44336;
+        }
+        .add-food-button:hover,
+        .add-meal-button:hover {
+            background-color: #45a049;
+        }
+        .remove-food-button:hover {
+            background-color: #d32f2f;
+        }
+        .total-macros {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+            text-align: right;
+        }
+        .total-macros p {
+            margin: 5px 0;
+            font-size: 1em;
+            font-weight: 700;
+        }
+        .total-macros span {
+            font-weight: normal;
+        }
+        #daily-totals {
+            margin-top: 40px;
+            padding: 25px;
+            background-color: #dcedc8;
+            border-radius: 10px;
+            border: 2px solid #388E3C;
+        }
+        #daily-totals h3 {
+            color: #388E3C;
+            font-size: 1.8em;
+        }
+        .add-meal-button-container {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>مخطط الوجبات</h1>
+        <p>أضف الوجبات والأطعمة واحسب مجموع السعرات والماكروز تلقائيًا.</p>
+
+        <div class="add-meal-button-container">
+            <button class="add-meal-button" onclick="addMealCard()">أضف وجبة جديدة</button>
+        </div>
+
+        <div class="meal-plan-section" id="meal-plan-container">
+            </div>
+
+        <div id="daily-totals">
+            <h3>إجمالي القيم الغذائية اليومية</h3>
+            <p>إجمالي السعرات: <span id="total-calories-day">0</span> سعرة</p>
+            <p>إجمالي البروتين: <span id="total-protein-day">0</span> جرام</p>
+            <p>إجمالي الكربوهيدرات: <span id="total-carbs-day">0</span> جرام</p>
+            <p>إجمالي الدهون: <span id="total-fat-day">0</span> جرام</p>
+        </div>
+    </div>
+
+    <script>
+        let mealCounter = 0;
+
+        const foodsData = [
+            {
+                name: "اللوز",
+                variations: [
+                    { name: "نيئ", calories: 579, protein: 21.15, carbs: 21.55, fat: 49.93, cup_to_gram: 143, tbsp_to_gram: 9, tsp_to_gram: 3 },
+                    { name: "محمص", calories: 598, protein: 21.36, carbs: 20.35, fat: 52.54, cup_to_gram: 143, tbsp_to_gram: 9, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "التفاح",
+                variations: [
+                    { name: "طازج", calories: 52, protein: 0.26, carbs: 13.81, fat: 0.17, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "عدس أسود",
+                variations: [
+                    { name: "نيئ", calories: 352, protein: 24.63, carbs: 63.35, fat: 1.07, cup_to_gram: 192, tbsp_to_gram: 12, tsp_to_gram: 4 },
+                    { name: "مطبوخ", calories: 116, protein: 9.02, carbs: 20.13, fat: 0.38, cup_to_gram: 198, tbsp_to_gram: 12.4, tsp_to_gram: 4.1 }
+                ]
+            },
+            {
+                name: "خبز أبيض",
+                variations: [
+                    { name: "عادي", calories: 265, protein: 8.7, carbs: 49.0, fat: 3.2, cup_to_gram: 0, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "خبز قمح كامل",
+                variations: [
+                    { name: "عادي", calories: 247, protein: 12.0, carbs: 41.3, fat: 3.6, cup_to_gram: 0, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "خبز بلدي (مصري)",
+                variations: [
+                    { name: "عادي", calories: 260, protein: 9.0, carbs: 50.0, fat: 2.5, cup_to_gram: 0, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "خبز شامي",
+                variations: [
+                    { name: "عادي", calories: 260, protein: 9.0, carbs: 50.0, fat: 2.5, cup_to_gram: 0, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "خبز فينو",
+                variations: [
+                    { name: "عادي", calories: 280, protein: 9.5, carbs: 55.0, fat: 3.0, cup_to_gram: 0, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "خبز توست",
+                variations: [
+                    { name: "أبيض", calories: 265, protein: 8.7, carbs: 49.0, fat: 3.2, cup_to_gram: 0, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "قمح كامل", calories: 247, protein: 12.0, carbs: 41.3, fat: 3.6, cup_to_gram: 0, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "سردين",
+                variations: [
+                    { name: "نيئ", calories: 180, protein: 22.4, carbs: 0, fat: 9.9, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ", calories: 208, protein: 25.6, carbs: 0, fat: 11.2, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "معلب بالزيت", calories: 208, protein: 24.6, carbs: 0, fat: 11.4, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "بندق",
+                variations: [
+                    { name: "نيئ", calories: 628, protein: 14.95, carbs: 16.7, fat: 60.75, cup_to_gram: 135, tbsp_to_gram: 8.4, tsp_to_gram: 2.8 },
+                    { name: "محمص", calories: 651, protein: 15.0, carbs: 17.5, fat: 62.4, cup_to_gram: 135, tbsp_to_gram: 8.4, tsp_to_gram: 2.8 }
+                ]
+            },
+            {
+                name: "لبن رايب",
+                variations: [
+                    { name: "كامل الدسم", calories: 64, protein: 3.5, carbs: 4.7, fat: 3.7, cup_to_gram: 245, tbsp_to_gram: 15.3, tsp_to_gram: 5.1 },
+                    { name: "خالي الدسم", calories: 37, protein: 3.8, carbs: 5.4, fat: 0.1, cup_to_gram: 245, tbsp_to_gram: 15.3, tsp_to_gram: 5.1 }
+                ]
+            },
+            {
+                name: "بامية",
+                variations: [
+                    { name: "نيئة", calories: 33, protein: 1.9, carbs: 7.5, fat: 0.2, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخة", calories: 38, protein: 2, carbs: 8.6, fat: 0.4, cup_to_gram: 160, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "عصير قصب",
+                variations: [
+                    { name: "طازج", calories: 68, protein: 0.1, carbs: 17.7, fat: 0, cup_to_gram: 240, tbsp_to_gram: 15, tsp_to_gram: 5 }
+                ]
+            },
+            {
+                name: "سمك بلطي",
+                variations: [
+                    { name: "نيئ", calories: 96, protein: 20.1, carbs: 0, fat: 1.7, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ بدون زيت", calories: 129, protein: 26.2, carbs: 0, fat: 2.4, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "تونة",
+                variations: [
+                    { name: "نيئة", calories: 144, protein: 23.4, carbs: 0, fat: 4.9, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخة (مشوية)", calories: 184, protein: 31, carbs: 0, fat: 6.3, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "معلبة في الماء", calories: 109, protein: 23, carbs: 0, fat: 1.4, cup_to_gram: 150, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "زبادي",
+                variations: [
+                    { name: "عادي كامل الدسم", calories: 61, protein: 3.5, carbs: 4.7, fat: 3.3, cup_to_gram: 245, tbsp_to_gram: 15, tsp_to_gram: 5 },
+                    { name: "عادي خالي الدسم", calories: 59, protein: 5.7, carbs: 8.1, fat: 0.4, cup_to_gram: 245, tbsp_to_gram: 15, tsp_to_gram: 5 }
+                ]
+            },
+            {
+                name: "زبادي يوناني",
+                variations: [
+                    { name: "كامل الدسم", calories: 97, protein: 9, carbs: 5.8, fat: 4.8, cup_to_gram: 227, tbsp_to_gram: 14, tsp_to_gram: 4.7 },
+                    { name: "خالي الدسم", calories: 59, protein: 10.2, carbs: 7.7, fat: 0.2, cup_to_gram: 227, tbsp_to_gram: 14, tsp_to_gram: 4.7 }
+                ]
+            },
+            {
+                name: "البيض",
+                variations: [
+                    { name: "نيئ", calories: 155, protein: 12.6, carbs: 1.1, fat: 10.6, cup_to_gram: 243, tbsp_to_gram: 15.2, tsp_to_gram: 5.1 },
+                    { name: "مسلوق", calories: 155, protein: 12.6, carbs: 1.1, fat: 10.6, cup_to_gram: 243, tbsp_to_gram: 15.2, tsp_to_gram: 5.1 },
+                    { name: "مقلي", calories: 196, protein: 13.6, carbs: 1.2, fat: 14.8, cup_to_gram: 243, tbsp_to_gram: 15.2, tsp_to_gram: 5.1 }
+                ]
+            },
+            {
+                name: "الحليب",
+                variations: [
+                    { name: "كامل الدسم", calories: 61, protein: 3.2, carbs: 4.8, fat: 3.4, cup_to_gram: 244, tbsp_to_gram: 15.2, tsp_to_gram: 5.1 },
+                    { name: "قليل الدسم", calories: 42, protein: 3.4, carbs: 4.9, fat: 1, cup_to_gram: 244, tbsp_to_gram: 15.2, tsp_to_gram: 5.1 }
+                ]
+            },
+            {
+                name: "صدور الدجاج",
+                variations: [
+                    { name: "نيئة", calories: 120, protein: 22.5, carbs: 0, fat: 2.6, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخة/مشوية", calories: 165, protein: 31, carbs: 0, fat: 3.6, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الترمس",
+                variations: [
+                    { name: "مجفف", calories: 371, protein: 36, carbs: 40, fat: 10, cup_to_gram: 160, tbsp_to_gram: 10, tsp_to_gram: 3 },
+                    { name: "مطبوخ", calories: 113, protein: 10.8, carbs: 12.3, fat: 3, cup_to_gram: 200, tbsp_to_gram: 12, tsp_to_gram: 4 }
+                ]
+            },
+            {
+                name: "الدقيق الأبيض",
+                variations: [
+                    { name: "نيئ", calories: 364, protein: 10.3, carbs: 76.3, fat: 1, cup_to_gram: 125, tbsp_to_gram: 8, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "الجبنة القريش",
+                variations: [
+                    { name: "طازجة", calories: 98, protein: 11, carbs: 3.4, fat: 4.3, cup_to_gram: 226, tbsp_to_gram: 14.1, tsp_to_gram: 4.7 }
+                ]
+            },
+            {
+                name: "الموز",
+                variations: [
+                    { name: "طازج", calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, cup_to_gram: 150, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الكبد البقري",
+                variations: [
+                    { name: "نيئ", calories: 133, protein: 20.4, carbs: 3.9, fat: 5.3, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ", calories: 191, protein: 29.1, carbs: 5.6, fat: 7.6, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الأرز المصري",
+                variations: [
+                    { name: "نيئ", calories: 360, protein: 6.6, carbs: 79.9, fat: 0.6, cup_to_gram: 185, tbsp_to_gram: 12, tsp_to_gram: 4 },
+                    { name: "مطبوخ", calories: 130, protein: 2.7, carbs: 28.2, fat: 0.3, cup_to_gram: 200, tbsp_to_gram: 12.5, tsp_to_gram: 4.2 }
+                ]
+            },
+            {
+                name: "الأرز البسمتي",
+                variations: [
+                    { name: "نيئ", calories: 345, protein: 9, carbs: 76.3, fat: 0.6, cup_to_gram: 185, tbsp_to_gram: 12, tsp_to_gram: 4 },
+                    { name: "مطبوخ", calories: 130, protein: 2.7, carbs: 29, fat: 0.3, cup_to_gram: 200, tbsp_to_gram: 12.5, tsp_to_gram: 4.2 }
+                ]
+            },
+            {
+                name: "البطاطس",
+                variations: [
+                    { name: "نيئة", calories: 77, protein: 2, carbs: 17, fat: 0.1, cup_to_gram: 150, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مسلوقة", calories: 87, protein: 2, carbs: 20, fat: 0.1, cup_to_gram: 150, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مقلية (بطاطس مقلية)", calories: 312, protein: 3.4, carbs: 41.3, fat: 15.6, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "العدس",
+                variations: [
+                    { name: "مجفف", calories: 352, protein: 24.6, carbs: 63.4, fat: 1.1, cup_to_gram: 192, tbsp_to_gram: 12, tsp_to_gram: 4 },
+                    { name: "مطبوخ", calories: 116, protein: 9, carbs: 20.1, fat: 0.4, cup_to_gram: 192, tbsp_to_gram: 12, tsp_to_gram: 4 }
+                ]
+            },
+            {
+                name: "الفول السوداني",
+                variations: [
+                    { name: "محمص", calories: 567, protein: 25.8, carbs: 16.1, fat: 49.2, cup_to_gram: 146, tbsp_to_gram: 9.1, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "السكر",
+                variations: [
+                    { name: "أبيض", calories: 387, protein: 0, carbs: 99.8, fat: 0, cup_to_gram: 200, tbsp_to_gram: 12.5, tsp_to_gram: 4.2 }
+                ]
+            },
+            {
+                name: "عسل النحل",
+                variations: [
+                    { name: "طبيعي", calories: 304, protein: 0.3, carbs: 82.4, fat: 0, cup_to_gram: 340, tbsp_to_gram: 21.3, tsp_to_gram: 7.1 }
+                ]
+            },
+            {
+                name: "الزبدة",
+                variations: [
+                    { name: "غير مملحة", calories: 717, protein: 0.85, carbs: 0.06, fat: 81.1, cup_to_gram: 227, tbsp_to_gram: 14.2, tsp_to_gram: 4.7 }
+                ]
+            },
+            {
+                name: "الحمص",
+                variations: [
+                    { name: "مجفف", calories: 364, protein: 19.3, carbs: 60.7, fat: 6.0, cup_to_gram: 164, tbsp_to_gram: 10, tsp_to_gram: 3 },
+                    { name: "مطبوخ", calories: 164, protein: 8.9, carbs: 27.4, fat: 2.6, cup_to_gram: 164, tbsp_to_gram: 10, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "الفول",
+                variations: [
+                    { name: "مطبوخ (بدون إضافات)", calories: 144, protein: 8.4, carbs: 24.9, fat: 0.6, cup_to_gram: 170, tbsp_to_gram: 10, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "الخيار",
+                variations: [
+                    { name: "طازج", calories: 15, protein: 0.7, carbs: 3.6, fat: 0.1, cup_to_gram: 100, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الطماطم",
+                variations: [
+                    { name: "طازجة", calories: 18, protein: 0.9, carbs: 3.9, fat: 0.2, cup_to_gram: 180, tbsp_to_gram: 10, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "الثوم",
+                variations: [
+                    { name: "طازج", calories: 149, protein: 6.4, carbs: 33.1, fat: 0.5, cup_to_gram: 136, tbsp_to_gram: 8, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "المكرونة",
+                variations: [
+                    { name: "نيئة", calories: 371, protein: 13, carbs: 74, fat: 1.5, cup_to_gram: 140, tbsp_to_gram: 9, tsp_to_gram: 3 },
+                    { name: "مطبوخة", calories: 158, protein: 5.8, carbs: 30.6, fat: 0.9, cup_to_gram: 140, tbsp_to_gram: 9, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "الشوفان",
+                variations: [
+                    { name: "جاف", calories: 389, protein: 16.9, carbs: 66.3, fat: 6.9, cup_to_gram: 80, tbsp_to_gram: 5, tsp_to_gram: 1.5 }
+                ]
+            },
+            {
+                name: "البطيخ",
+                variations: [
+                    { name: "طازج", calories: 30, protein: 0.6, carbs: 7.6, fat: 0.2, cup_to_gram: 152, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الأفوكادو",
+                variations: [
+                    { name: "طازج", calories: 160, protein: 2, carbs: 8.5, fat: 14.7, cup_to_gram: 150, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "كبدة الدجاج",
+                variations: [
+                    { name: "نيئة", calories: 116, protein: 16.9, carbs: 1.1, fat: 4.8, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخة", calories: 167, protein: 24.2, carbs: 1.6, fat: 6.9, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "التمر",
+                variations: [
+                    { name: "مجفف", calories: 282, protein: 2.4, carbs: 75, fat: 0.4, cup_to_gram: 147, tbsp_to_gram: 9, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "العنب",
+                variations: [
+                    { name: "طازج", calories: 69, protein: 0.6, carbs: 18.1, fat: 0.2, cup_to_gram: 151, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "لحم البقر المفروم",
+                variations: [
+                    { name: "نيئ (قليل الدهن 90%)", calories: 160, protein: 20.3, carbs: 0, fat: 8.2, cup_to_gram: 113, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ (قليل الدهن 90%)", calories: 210, protein: 28.1, carbs: 0, fat: 10.1, cup_to_gram: 108, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "نيئ (متوسط الدهن 80%)", calories: 250, protein: 17.2, carbs: 0, fat: 19.3, cup_to_gram: 113, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ (متوسط الدهن 80%)", calories: 300, protein: 22.1, carbs: 0, fat: 22.9, cup_to_gram: 108, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الجوافة",
+                variations: [
+                    { name: "طازجة", calories: 68, protein: 2.6, carbs: 14.3, fat: 1, cup_to_gram: 165, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الكيوي",
+                variations: [
+                    { name: "طازج", calories: 61, protein: 1.1, carbs: 14.7, fat: 0.5, cup_to_gram: 180, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "المانجو",
+                variations: [
+                    { name: "طازجة", calories: 60, protein: 0.8, carbs: 15, fat: 0.4, cup_to_gram: 165, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "الزيت",
+                variations: [
+                    { name: "زيت الزيتون", calories: 884, protein: 0, carbs: 0, fat: 100, cup_to_gram: 216, tbsp_to_gram: 13.6, tsp_to_gram: 4.5 },
+                    { name: "زيت الذرة", calories: 884, protein: 0, carbs: 0, fat: 100, cup_to_gram: 216, tbsp_to_gram: 13.6, tsp_to_gram: 4.5 }
+                ]
+            },
+            {
+                name: "تونة معلبة",
+                variations: [
+                    { name: "في الماء (مصفاة)", calories: 109, protein: 23, carbs: 0, fat: 1.4, cup_to_gram: 150, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "سمك بوري",
+                variations: [
+                    { name: "نيئ", calories: 117, protein: 19.5, carbs: 0, fat: 4.1, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ", calories: 160, protein: 26.6, carbs: 0, fat: 5.6, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "بذور الشيا",
+                variations: [
+                    { name: "جافة", calories: 486, protein: 16.5, carbs: 42.1, fat: 30.7, cup_to_gram: 160, tbsp_to_gram: 10, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "الشعرية",
+                variations: [
+                    { name: "نيئة", calories: 379, protein: 13, carbs: 74, fat: 1.5, cup_to_gram: 100, tbsp_to_gram: 6, tsp_to_gram: 2 },
+                    { name: "مطبوخة", calories: 138, protein: 4.8, carbs: 26.7, fat: 0.5, cup_to_gram: 140, tbsp_to_gram: 9, tsp_to_gram: 3 }
+                ]
+            },
+            {
+                name: "البرتقال",
+                variations: [
+                    { name: "طازج", calories: 47, protein: 0.9, carbs: 11.8, fat: 0.1, cup_to_gram: 180, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "سمك سالمون",
+                variations: [
+                    { name: "نيئ", calories: 208, protein: 20.4, carbs: 0, fat: 13.4, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ", calories: 208, protein: 20.4, carbs: 0, fat: 13.4, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            },
+            {
+                name: "اللحم البقري",
+                variations: [
+                    { name: "نيئ (قليل الدهن)", calories: 160, protein: 20.3, carbs: 0, fat: 8.2, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ (قليل الدهن)", calories: 210, protein: 28.1, carbs: 0, fat: 10.1, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "نيئ (متوسط الدهن)", calories: 250, protein: 17.2, carbs: 0, fat: 19.3, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 },
+                    { name: "مطبوخ (متوسط الدهن)", calories: 300, protein: 22.1, carbs: 0, fat: 22.9, cup_to_gram: 140, tbsp_to_gram: 0, tsp_to_gram: 0 }
+                ]
+            }
+        ];
+        
+        function convertToGrams(foodVariation, amount, unit) {
+            if (unit === 'gram') {
+                return amount;
+            } else if (unit === 'cup') {
+                return amount * (foodVariation.cup_to_gram || 0);
+            } else if (unit === 'tablespoon') {
+                return amount * (foodVariation.tbsp_to_gram || 0);
+            } else if (unit === 'teaspoon') {
+                return amount * (foodVariation.tsp_to_gram || 0);
+            }
+            return 0;
+        }
+
+        function calculateTotals() {
+            const mealCards = document.querySelectorAll('.meal-card');
+            let totalCaloriesDay = 0;
+            let totalProteinDay = 0;
+            let totalCarbsDay = 0;
+            let totalFatDay = 0;
+        
+            mealCards.forEach(mealCard => {
+                const foodItems = mealCard.querySelectorAll('.food-item');
+                let mealCalories = 0;
+                let mealProtein = 0;
+                let mealCarbs = 0;
+                let mealFat = 0;
+        
+                foodItems.forEach(item => {
+                    const foodSelect = item.querySelector('.food-select');
+                    const variationSelect = item.querySelector('.variation-select');
+                    const amountInput = item.querySelector('.amount-input');
+                    const unitSelect = item.querySelector('.unit-select');
+        
+                    const foodIndex = foodSelect.value;
+                    const variationIndex = variationSelect.value;
+                    const amount = parseFloat(amountInput.value);
+                    const unit = unitSelect.value;
+        
+                    if (foodIndex !== "" && variationIndex !== "" && !isNaN(amount) && amount > 0) {
+                        const foodData = foodsData[foodIndex];
+                        const variationData = foodData.variations[variationIndex];
+                        const grams = convertToGrams(variationData, amount, unit);
+        
+                        mealCalories += (variationData.calories / 100) * grams;
+                        mealProtein += (variationData.protein / 100) * grams;
+                        mealCarbs += (variationData.carbs / 100) * grams;
+                        mealFat += (variationData.fat / 100) * grams;
+                    }
+                });
+        
+                const totalsDiv = mealCard.querySelector('.total-macros');
+                totalsDiv.innerHTML = `
+                    <p>إجمالي السعرات: <span>${mealCalories.toFixed(1)} سعرة</span></p>
+                    <p>إجمالي البروتين: <span>${mealProtein.toFixed(1)} جرام</span></p>
+                    <p>إجمالي الكربوهيدرات: <span>${mealCarbs.toFixed(1)} جرام</span></p>
+                    <p>إجمالي الدهون: <span>${mealFat.toFixed(1)} جرام</span></p>
+                `;
+                
+                totalCaloriesDay += mealCalories;
+                totalProteinDay += mealProtein;
+                totalCarbsDay += mealCarbs;
+                totalFatDay += mealFat;
+            });
+        
+            document.getElementById('total-calories-day').textContent = totalCaloriesDay.toFixed(1);
+            document.getElementById('total-protein-day').textContent = totalProteinDay.toFixed(1);
+            document.getElementById('total-carbs-day').textContent = totalCarbsDay.toFixed(1);
+            document.getElementById('total-fat-day').textContent = totalFatDay.toFixed(1);
+        }
+
+        function setupFoodSearch(foodItem) {
+            const foodSearchInput = foodItem.querySelector('.food-search-input');
+            const foodSelect = foodItem.querySelector('.food-select');
+            const variationSelect = foodItem.querySelector('.variation-select');
+
+            foodSearchInput.addEventListener('input', () => {
+                const searchQuery = foodSearchInput.value.trim().toLowerCase();
+                foodSelect.innerHTML = '<option value="">اختر صنفًا</option>';
+
+                if (searchQuery === '') {
+                    foodSelect.style.display = 'none';
+                    variationSelect.innerHTML = '<option value="">اختر صنف أولاً</option>';
+                } else {
+                    foodSelect.style.display = 'block';
+                    const filteredFoods = foodsData.filter(food => food.name.toLowerCase().includes(searchQuery));
+                    if (filteredFoods.length === 0) {
+                        const noResultOption = document.createElement('option');
+                        noResultOption.textContent = "لا توجد نتائج مطابقة";
+                        noResultOption.disabled = true;
+                        foodSelect.appendChild(noResultOption);
+                    } else {
+                        filteredFoods.forEach((food, index) => {
+                            const option = document.createElement('option');
+                            option.value = foodsData.indexOf(food);
+                            option.textContent = food.name;
+                            foodSelect.appendChild(option);
+                        });
+                    }
+                    variationSelect.innerHTML = '<option value="">اختر صنف أولاً</option>';
+                }
+                calculateTotals();
+            });
+
+            foodSelect.addEventListener('change', () => {
+                const selectedFoodIndex = foodSelect.value;
+                variationSelect.innerHTML = '';
+                if (selectedFoodIndex !== "") {
+                    const selectedFood = foodsData[selectedFoodIndex];
+                    selectedFood.variations.forEach((variation, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = variation.name;
+                        variationSelect.appendChild(option);
+                    });
+                } else {
+                    const defaultOption = document.createElement('option');
+                    defaultOption.textContent = "اختر صنف أولاً";
+                    defaultOption.value = "";
+                    variationSelect.appendChild(defaultOption);
+                }
+                calculateTotals();
+            });
+        }
+        
+        function addFoodItem(mealId) {
+            const foodList = document.getElementById(`food-list-${mealId}`);
+            const foodItem = document.createElement('div');
+            foodItem.classList.add('food-item');
+        
+            foodItem.innerHTML = `
+                <div class="food-item-controls">
+                    <div class="food-search-container">
+                        <input type="text" class="food-search-input" placeholder="ابحث عن صنف...">
+                        <select class="food-select"></select>
+                    </div>
+                    <select class="variation-select">
+                        <option value="">اختر صنف أولاً</option>
+                    </select>
+                    <input type="number" class="amount-input" value="100" min="1">
+                    <select class="unit-select">
+                        <option value="gram">جرام</option>
+                        <option value="cup">كوب</option>
+                        <option value="tablespoon">ملعقة كبيرة</option>
+                        <option value="teaspoon">ملعقة صغيرة</option>
+                    </select>
+                    <button class="remove-food-button" onclick="this.closest('.food-item').remove(); calculateTotals();">حذف</button>
+                </div>
+            `;
+            foodList.appendChild(foodItem);
+            
+            // Set up event listeners for the new food item
+            const newFoodItem = foodList.lastElementChild;
+            setupFoodSearch(newFoodItem);
+            newFoodItem.querySelector('.amount-input').addEventListener('input', calculateTotals);
+            newFoodItem.querySelector('.unit-select').addEventListener('change', calculateTotals);
+
+            calculateTotals();
+        }
+        
+        function addMealCard() {
+            mealCounter++;
+            const mealId = `meal-${mealCounter}`;
+            const mealPlanContainer = document.getElementById('meal-plan-container');
+        
+            const mealCard = document.createElement('div');
+            mealCard.classList.add('meal-card');
+            mealCard.dataset.mealId = mealId;
+            mealCard.innerHTML = `
+                <h3>وجبة جديدة
+                    <button class="remove-meal-button" onclick="removeMealCard('${mealId}')">×</button>
+                </h3>
+                <div class="food-list" id="food-list-${mealId}"></div>
+                <button class="add-food-button" onclick="addFoodItem('${mealId}')">أضف صنفًا</button>
+                <div class="total-macros" id="totals-${mealId}"></div>
+            `;
+            mealPlanContainer.appendChild(mealCard);
+            addFoodItem(mealId); // Add a default food item to the new meal
+            calculateTotals();
+        }
+
+        function removeMealCard(mealId) {
+            const mealCard = document.querySelector(`[data-meal-id="${mealId}"]`);
+            if (mealCard) {
+                mealCard.remove();
+                calculateTotals();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            addMealCard();
+        });
+    </script>
+</body>
+</html>
